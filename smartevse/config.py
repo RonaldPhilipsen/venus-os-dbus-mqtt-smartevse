@@ -4,6 +4,9 @@ import configparser
 import math
 from dataclasses import dataclass
 
+# Registered port for MQTT over TLS
+TLS_PORT = 8883
+
 
 @dataclass
 class Config:
@@ -47,6 +50,13 @@ def load_config(path: str) -> Config:
     def flag(section, key, default):
         return str(section.get(key, default)).strip().lower() in ("1", "true", "yes", "on")
 
+    port = int(mqtt.get("Port", "1883"))
+    # "auto" follows the port: 8883 is the registered port for MQTT over TLS.
+    # The driver never falls back from TLS to a plain connection, because a
+    # fallback lets an attacker on the network force the plain connection.
+    tls_value = str(mqtt.get("TLS", "auto")).strip().lower()
+    tls = port == TLS_PORT if tls_value in ("", "auto") else flag(mqtt, "TLS", "0")
+
     cfg = Config(
         device_instance=int(d.get("DeviceInstance", "43")),
         custom_name=d.get("CustomName", "SmartEVSE"),
@@ -55,10 +65,10 @@ def load_config(path: str) -> Config:
         position=int(d.get("Position", "1")),
         has_ev_meter=flag(d, "HasEVMeter", "1"),
         mqtt_host=host,
-        mqtt_port=int(mqtt.get("Port", "1883")),
+        mqtt_port=port,
         mqtt_username=mqtt.get("Username", ""),
         mqtt_password=mqtt.get("Password", ""),
-        mqtt_tls=flag(mqtt, "TLS", "0"),
+        mqtt_tls=tls,
         mqtt_ca_file=mqtt.get("CAFile", "").strip(),
         topic_prefix=prefix,
         offline_timeout_s=float(mqtt.get("OfflineTimeoutSeconds", "60")),

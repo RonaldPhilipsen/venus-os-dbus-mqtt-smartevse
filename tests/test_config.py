@@ -34,6 +34,23 @@ def test_tls_is_off_by_default(tmp_path):
     assert cfg.mqtt_tls is False and cfg.mqtt_ca_file == ""
 
 
+@pytest.mark.parametrize(
+    "lines,expected",
+    [
+        ("Port = 8883\n", True),
+        ("Port = 8883\nTLS = auto\n", True),
+        ("Port = 8883\nTLS = 0\n", False),
+        ("Port = 1883\nTLS = auto\n", False),
+        ("Port = 1883\nTLS = 1\n", True),
+        ("Port = 8884\n", False),
+    ],
+)
+def test_tls_auto_follows_the_port(tmp_path, lines, expected):
+    p = tmp_path / "c.ini"
+    p.write_text("[MQTT]\nHost = h\nTopicPrefix = x\n" + lines)
+    assert load_config(str(p)).mqtt_tls is expected
+
+
 def test_tls_and_ca_file_are_read(tmp_path):
     p = tmp_path / "c.ini"
     p.write_text(
