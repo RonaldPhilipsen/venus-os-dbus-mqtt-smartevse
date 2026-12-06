@@ -17,6 +17,8 @@ class Config:
     mqtt_port: int
     mqtt_username: str
     mqtt_password: str
+    mqtt_tls: bool
+    mqtt_ca_file: str
     topic_prefix: str
     offline_timeout_s: float
     battery_enabled: bool
@@ -56,6 +58,8 @@ def load_config(path: str) -> Config:
         mqtt_port=int(mqtt.get("Port", "1883")),
         mqtt_username=mqtt.get("Username", ""),
         mqtt_password=mqtt.get("Password", ""),
+        mqtt_tls=flag(mqtt, "TLS", "0"),
+        mqtt_ca_file=mqtt.get("CAFile", "").strip(),
         topic_prefix=prefix,
         offline_timeout_s=float(mqtt.get("OfflineTimeoutSeconds", "60")),
         battery_enabled=flag(battery, "Enabled", "1"),

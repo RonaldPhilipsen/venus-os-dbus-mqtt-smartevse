@@ -26,9 +26,14 @@ class FakeClient:
         self.calls = []
         self.credentials = None
         self.reconnect = None
+        self.tls = None
+        self.on_connect_fail: Any = None
 
     def username_pw_set(self, username, password=None):
         self.credentials = (username, password)
+
+    def tls_set(self, ca_certs=None):
+        self.tls = {"ca_certs": ca_certs}
 
     def reconnect_delay_set(self, min_delay=1, max_delay=120):
         self.reconnect = (min_delay, max_delay)
@@ -135,6 +140,38 @@ def test_credentials_only_when_username_set(s):
     t = Setup(cfg)
     t.m.start()
     assert t.fake.credentials == ("u", "p")
+
+
+def test_no_tls_by_default(s):
+    s.m.start()
+    assert s.fake.tls is None
+
+
+def test_tls_uses_system_store_without_ca_file():
+    t = Setup(replace(load_config(SAMPLE), mqtt_tls=True))
+    t.m.start()
+    assert t.fake.tls == {"ca_certs": None}
+
+
+def test_tls_uses_ca_file_when_set():
+    t = Setup(replace(load_config(SAMPLE), mqtt_tls=True, mqtt_ca_file="/data/ca.pem"))
+    t.m.start()
+    assert t.fake.tls == {"ca_certs": "/data/ca.pem"}
+
+
+def test_tls_is_set_before_connect():
+    order = []
+    t = Setup(replace(load_config(SAMPLE), mqtt_tls=True))
+    t.fake.tls_set = lambda ca_certs=None: order.append("tls")
+    t.fake.connect_async = lambda host, port=1883, keepalive=60: order.append("connect")
+    t.m.start()
+    assert order == ["tls", "connect"]
+
+
+def test_connect_fail_does_not_raise_or_report_a_link(s):
+    s.m.start()
+    s.fake.on_connect_fail(s.fake, None)
+    assert s.links == []
 
 
 def test_publish_set_uses_prefix_qos1_not_retained(s):

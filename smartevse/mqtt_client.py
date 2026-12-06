@@ -47,10 +47,15 @@ class SmartEvseMqtt:
         self._client.on_connect = self._handle_connect
         self._client.on_disconnect = self._handle_disconnect
         self._client.on_message = self._handle_message
+        self._client.on_connect_fail = self._handle_connect_fail
 
     def start(self) -> None:
         if self._cfg.mqtt_username:
             self._client.username_pw_set(self._cfg.mqtt_username, self._cfg.mqtt_password)
+        if self._cfg.mqtt_tls:
+            # Without a CA file, paho loads the certificate store of the system.
+            # paho checks the certificate and the host name by default.
+            self._client.tls_set(ca_certs=self._cfg.mqtt_ca_file or None)
         self._client.reconnect_delay_set(min_delay=1, max_delay=60)
         self._client.connect_async(self._cfg.mqtt_host, self._cfg.mqtt_port)
         self._client.loop_start()
@@ -70,6 +75,16 @@ class SmartEvseMqtt:
         client.subscribe(self._prefix + "/#", 1)
         log.info("MQTT connected")
         self._schedule(self._on_link, True)
+
+    # A failed TCP connection or a failed TLS handshake ends here. paho
+    # tries again by itself.
+    def _handle_connect_fail(self, client, userdata, *args) -> None:
+        log.warning(
+            "MQTT connection to %s:%d failed (TLS %s)",
+            self._cfg.mqtt_host,
+            self._cfg.mqtt_port,
+            "on" if self._cfg.mqtt_tls else "off",
+        )
 
     # paho 1.x: (client, userdata, rc)
     # paho 2.x: (client, userdata, flags, reason_code, properties)

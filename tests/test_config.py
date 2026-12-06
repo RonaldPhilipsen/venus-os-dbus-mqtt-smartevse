@@ -27,6 +27,22 @@ def test_missing_optional_keys_use_defaults(tmp_path):
     assert cfg.grid_enabled is False
 
 
+def test_tls_is_off_by_default(tmp_path):
+    p = tmp_path / "c.ini"
+    p.write_text("[MQTT]\nHost = h\nTopicPrefix = x\n")
+    cfg = load_config(str(p))
+    assert cfg.mqtt_tls is False and cfg.mqtt_ca_file == ""
+
+
+def test_tls_and_ca_file_are_read(tmp_path):
+    p = tmp_path / "c.ini"
+    p.write_text(
+        "[MQTT]\nHost = h\nTopicPrefix = x\nPort = 8883\nTLS = 1\nCAFile = /data/ca.pem \n"
+    )
+    cfg = load_config(str(p))
+    assert cfg.mqtt_tls is True and cfg.mqtt_ca_file == "/data/ca.pem" and cfg.mqtt_port == 8883
+
+
 def test_missing_host_raises(tmp_path):
     p = tmp_path / "c.ini"
     p.write_text("[MQTT]\nTopicPrefix = x\n")
