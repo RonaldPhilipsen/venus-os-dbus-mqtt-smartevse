@@ -98,6 +98,8 @@ The driver needs `Host` and `TopicPrefix`. All other keys have a default.
 | `Port` | Port of the MQTT broker. | `1883` |
 | `Username` | User name of the broker. Leave it empty for none. | empty |
 | `Password` | Password of the broker. Leave it empty for none. | empty |
+| `TLS` | `auto` uses TLS if `Port` is `8883`, which is the standard port for MQTT with TLS. `1` always uses TLS, and `0` never uses it. With TLS, the driver checks the certificate and the host name of the broker, so `Host` must be a name in the certificate. The driver does not fall back to a connection without TLS. | `auto` |
+| `CAFile` | Path of the CA certificate file that signed the broker certificate. Leave it empty for a broker with a public certificate. The driver then uses the certificate store of the GX device. | empty |
 | `TopicPrefix` | Topic prefix of the SmartEVSE. Required. Examples: `SmartEVSE/51446` (newer firmware) and `SmartEVSE-1234` (older firmware). | none (required) |
 | `OfflineTimeoutSeconds` | Seconds without MQTT data before the driver shows the charger as offline. The value must be greater than 0. | `60` |
 
