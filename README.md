@@ -2,7 +2,7 @@
 
 This driver reads a SmartEVSE over MQTT and shows it as a native EV charger on a Victron GX device.
 
-GitHub repository: `https://github.com/<owner>/<repo>`. The owner of the repository replaces `<owner>/<repo>` in this file with the real GitHub path.
+GitHub repository: https://github.com/RonaldPhilipsen/venus-os-dbus-mqtt-smartevse
 
 ## Index
 
@@ -17,6 +17,7 @@ GitHub repository: `https://github.com/<owner>/<repo>`. The owner of the reposit
 1. [Debugging](#debugging)
 1. [Compatibility](#compatibility)
 1. [Development](#development)
+1. [Versioning](#versioning)
 1. [Screenshots](#screenshots)
 
 
@@ -166,10 +167,10 @@ The SmartEVSE accepts an override only in Normal and Smart mode. The value must 
 
 1. Log in to the GX device with SSH as root. See [Venus OS: Root Access](https://www.victronenergy.com/live/ccgx:root_access#root_access) for details.
 
-2. Download the latest release into `/tmp`. The owner of the repository replaces `<owner>/<repo>` with the real GitHub path first.
+2. Download the latest release into `/tmp`.
 
     ```bash
-    wget -O /tmp/dbus-smartevse.zip https://github.com/<owner>/<repo>/releases/latest/download/dbus-smartevse.zip
+    wget -O /tmp/dbus-smartevse.zip https://github.com/RonaldPhilipsen/venus-os-dbus-mqtt-smartevse/releases/latest/download/dbus-smartevse.zip
     ```
 
 3. Unzip the file into `/data/etc`. The zip has a top folder named `dbus-smartevse`, so the files go to `/data/etc/dbus-smartevse`. The zip has no `config.ini`, so an update keeps yours.
